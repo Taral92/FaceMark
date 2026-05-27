@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+.env/
+.venv/
+
+# Environment Variables
+.env
+*.env
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Build / Distribution
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# IDEs / Editors
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Database
+*.db
+*.sqlite3
+
+# Model / Cache Files
+models/
+cache/
+*.pkl
+*.h5
+*.pt
+*.pth
+
+# Face Recognition Temporary Files
+*.dat
+
+# Audio Temporary Files
+*.wav
+*.mp3
+
+# Uploaded Images
+uploads/
+temp/
+photos/
+
+# Supabase Local
+.supabase/
+
+# Coverage / Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Streamlit Cache
+.streamlit/cache/
+
+# Mac/Linux hidden files
+.*.swp

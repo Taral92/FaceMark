@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pronounce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f3ff;
+  --white: #ffffff;
+  --purple-light: #ede9fe;
+  --purple: #7c3aed;
+  --purple-soft: #a78bfa;
+  --purple-pale: #f3f0ff;
+  --text: #1e1b4b;
+  --text-mid: #4c4483;
+  --text-muted: #9ca3af;
+  --green-bg: #d1fae5; --green: #059669;
+  --amber-bg: #fef3c7; --amber: #d97706;
+  --red-bg: #fee2e2;   --red: #dc2626;
+  --shadow: 0 4px 24px rgba(124,58,237,0.09);
+  --shadow-sm: 0 2px 10px rgba(124,58,237,0.07);
+  --radius: 20px; --radius-sm: 12px; --radius-xs: 8px;
+}
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 2.5rem 1rem 5rem;
+}
+.logo { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; }
+.logo-icon {
+  width: 42px; height: 42px; background: var(--purple);
+  border-radius: 14px; display: flex; align-items: center; justify-content: center;
+}
+.logo-icon svg { width: 22px; height: 22px; color: #fff; }
+.logo h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+.logo h1 span { color: var(--purple); }
+
+.api-wrap {
+  width: 100%; max-width: 560px;
+  background: var(--white); border-radius: var(--radius);
+  padding: 1.25rem 1.5rem; box-shadow: var(--shadow-sm);
+  margin-bottom: 1.25rem; display: flex; gap: 10px; align-items: center;
+}
+.api-wrap input {
+  flex: 1; border: 2px solid #ede9fe; border-radius: var(--radius-sm);
+  padding: 10px 14px; font-family: 'Nunito', sans-serif; font-size: 0.82rem;
+  color: var(--text); outline: none; transition: border-color 0.2s; background: var(--purple-pale);
+}
+.api-wrap input:focus { border-color: var(--purple-soft); }
+.api-wrap input::placeholder { color: var(--text-muted); }
+.btn-save {
+  background: var(--purple); color: #fff; border: none;
+  border-radius: var(--radius-sm); padding: 10px 18px;
+  font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.btn-save:hover { background: #6d28d9; }
+.btn-save.saved { background: var(--green); }
+
+.card {
+  width: 100%; max-width: 560px; background: var(--white);
+  border-radius: var(--radius); padding: 2rem;
+  box-shadow: var(--shadow); margin-bottom: 1.25rem;
+}
+.field-label {
+  font-size: 0.78rem; font-weight: 700; color: var(--text-mid);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 8px; display: block;
+}
+.phrase-input {
+  width: 100%; border: 2px solid #ede9fe; border-radius: var(--radius-sm);
+  padding: 14px 16px; font-family: 'Nunito', sans-serif; font-size: 1rem;
+  color: var(--text); outline: none; transition: border-color 0.2s;
+  background: var(--purple-pale); margin-bottom: 1.75rem;
+}
+.phrase-input:focus { border-color: var(--purple-soft); }
+.phrase-input::placeholder { color: #c4b5fd; }
+
+.mic-area {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1rem; padding: 1.5rem 0 0.5rem; margin-bottom: 1.75rem;
+}
+.mic-btn {
+  width: 88px; height: 88px; border-radius: 50%; border: none;
+  background: var(--purple-light); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; position: relative; outline: none;
+}
+.mic-btn:hover { background: #ddd6fe; transform: scale(1.04); }
+.mic-btn.recording { background: #fee2e2; animation: pulse-ring 1.5s ease-out infinite; }
+.mic-btn svg { width: 32px; height: 32px; color: var(--purple); transition: color 0.2s; }
+.mic-btn.recording svg { color: var(--red); }
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(220,38,38,0.25); }
+  70%  { box-shadow: 0 0 0 18px rgba(220,38,38,0); }
+  100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+}
+.mic-status { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+.mic-status.live { color: var(--red); }
+.mic-status.done { color: var(--green); }
+
+.compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+.audio-tile { background: var(--purple-pale); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.audio-tile-label { font-size: 0.72rem; font-weight: 700; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.08em; }
+.play-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--white); border: 2px solid #ede9fe;
+  border-radius: var(--radius-xs); padding: 9px 14px;
+  font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700;
+  color: var(--purple); cursor: pointer; transition: all 0.15s; width: 100%;
+}
+.play-btn:hover:not(:disabled) { background: #ede9fe; border-color: var(--purple-soft); }
+.play-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.play-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.btn-analyze {
+  width: 100%; padding: 15px; background: var(--purple); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-analyze:hover:not(:disabled) { background: #6d28d9; transform: translateY(-1px); }
+.btn-analyze:active { transform: translateY(0); }
+.btn-analyze:disabled { background: #ddd6fe; color: #a78bfa; cursor: not-allowed; transform: none; }
+
+.error { background: var(--red-bg); border-radius: var(--radius-xs); padding: 11px 14px; font-size: 0.82rem; font-weight: 600; color: var(--red); display: none; margin-top: 12px; }
+.error.show { display: block; }
+
+.loading { display: none; flex-direction: column; align-items: center; gap: 14px; padding: 2.5rem 0; }
+.loading.show { display: flex; }
+.spinner { width: 40px; height: 40px; border: 3px solid var(--purple-light); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading p { font-size: 0.88rem; font-weight: 600; color: var(--text-muted); }
+
+.results { width: 100%; max-width: 560px; background: var(--white); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); display: none; }
+.results.show { display: block; }
+
+.score-section { display: flex; align-items: center; gap: 1.5rem; padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--bg); }
+.score-circle { width: 80px; height: 80px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+.score-circle.high { background: var(--green-bg); }
+.score-circle.mid  { background: var(--amber-bg); }
+.score-circle.low  { background: var(--red-bg); }
+.score-num { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.high .score-num { color: var(--green); }
+.mid  .score-num { color: var(--amber); }
+.low  .score-num { color: var(--red); }
+.score-sub { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.high .score-sub { color: var(--green); }
+.mid  .score-sub { color: var(--amber); }
+.low  .score-sub { color: var(--red); }
+.score-right { flex: 1; }
+.score-right h3 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.score-bar-bg { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 99px; transition: width 0.9s cubic-bezier(0.34,1.56,0.64,1); }
+.score-bar-fill.high { background: var(--green); }
+.score-bar-fill.mid  { background: var(--amber); }
+.score-bar-fill.low  { background: var(--red); }
+.heard-text { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; font-style: italic; }
+
+.section-title { font-size: 0.78rem; font-weight: 700; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+.feedback-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.75rem; }
+.feedback-item { display: flex; gap: 10px; align-items: flex-start; background: var(--purple-pale); border-radius: var(--radius-xs); padding: 12px 14px; }
+.fb-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.fb-dot.good { background: var(--green); }
+.fb-dot.warn { background: var(--amber); }
+.fb-dot.bad  { background: var(--red); }
+.feedback-item p { font-size: 0.88rem; font-weight: 600; line-height: 1.5; color: var(--text); }
+
+.words-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.word-chip { padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 700; background: var(--green-bg); color: var(--green); }
+.word-audio-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 99px;
+  font-size: 0.85rem; font-weight: 700; border: none;
+  cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.15s;
+}
+.word-audio-btn.warn { background: var(--amber-bg); color: var(--amber); }
+.word-audio-btn.bad  { background: var(--red-bg);   color: var(--red); }
+.word-audio-btn:hover { opacity: 0.8; transform: scale(1.04); }
+.word-audio-btn:active { transform: scale(0.96); }
+.word-audio-btn svg { width: 13px; height: 13px; }
+@keyframes bounce { from { transform: scale(1); } to { transform: scale(1.06); } }
+.word-audio-btn.playing { animation: bounce 0.35s ease infinite alternate; }
+</style>
+</head>
+<body>
+
+<div class="logo">
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+      <path d="M19 10a7 7 0 0 1-14 0"/>
+      <line x1="12" y1="19" x2="12" y2="22"/>
+      <line x1="8" y1="22" x2="16" y2="22"/>
+    </svg>
+  </div>
+  <h1>Pro<span>nounce</span></h1>
+</div>
+
+<div class="api-wrap">
+  <input type="password" id="apiKey" placeholder="OpenAI API key (sk-...)" />
+  <button class="btn-save" id="saveBtn" onclick="saveKey()">Save</button>
+</div>
+
+
+<div class="card">
+  <label class="field-label" for="phraseInput">What are you trying to say?</label>
+  <input class="phrase-input" id="phraseInput" type="text" placeholder="e.g. The weather is beautiful today" />
+
+  <div class="mic-area">
+    <button class="mic-btn" id="micBtn" onclick="toggleRecord()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10a7 7 0 0 1-14 0"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+        <line x1="8" y1="22" x2="16" y2="22"/>
+      </svg>
+    </button>
+    <span class="mic-status" id="micStatus">Tap to record</span>
+  </div>
+
+  <div class="compare-row">
+    <div class="audio-tile">
+      <span class="audio-tile-label">Your voice</span>
+      <button class="play-btn" id="playYoursBtn" onclick="playYours()" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Play back
+      </button>
+    </div>
+    <div class="audio-tile">
+      <span class="audio-tile-label">Native speaker</span>
+      <button class="play-btn" id="playNativeBtn" onclick="playNative()" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Listen
+      </button>
+    </div>
+  </div>
+
+  <button class="btn-analyze" id="analyzeBtn" onclick="analyze()" disabled>Analyze my pronunciation</button>
+  <div class="error" id="errorBox"></div>
+</div>
+
+<div class="loading" id="loadingBox">
+  <div class="spinner"></div>
+  <p>Analyzing your pronunciation…</p>
+</div>
+
+<div class="results" id="resultsBox">
+  <div class="score-section">
+    <div class="score-circle" id="scoreCircle">
+      <span class="score-num" id="scoreNum">—</span>
+      <span class="score-sub">score</span>
+    </div>
+    <div class="score-right">
+      <h3 id="scoreHeading">Accuracy</h3>
+      <div class="score-bar-bg"><div class="score-bar-fill" id="scoreBar" style="width:0%"></div></div>
+      <p class="heard-text" id="heardText"></p>
+    </div>
+  </div>
+  <p class="section-title">Feedback</p>
+  <div class="feedback-list" id="feedbackList"></div>
+  <p class="section-title">Words — tap to hear correct pronunciation</p>
+  <div class="words-grid" id="wordsGrid"></div>
+</div>
+
+<script>
+let recorder=null,chunks=[],blob=null,yourUrl=null,isRecording=false;
+let apiKey=localStorage.getItem('oai_key')||'';
+const $=id=>document.getElementById(id);
+
+if(apiKey){$('apiKey').value=apiKey;markSaved();}
+$('phraseInput').addEventListener('input',()=>{
+  $('playNativeBtn').disabled=!$('phraseInput').value.trim();
+});
+
+function markSaved(){$('saveBtn').textContent='✓ Saved';$('saveBtn').classList.add('saved');}
+function saveKey(){apiKey=$('apiKey').value.trim();if(!apiKey)return;localStorage.setItem('oai_key',apiKey);markSaved();}
+function showError(m){$('errorBox').textContent=m;$('errorBox').classList.add('show');}
+function clearError(){$('errorBox').classList.remove('show');}
+
+async function toggleRecord(){isRecording?stopRecording():await startRecording();}
+
+async function startRecording(){
+  clearError();
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[];
+    recorder=new MediaRecorder(stream);
+    recorder.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+    recorder.onstop=()=>{
+      blob=new Blob(chunks,{type:'audio/webm'});
+      yourUrl=URL.createObjectURL(blob);
+      $('playYoursBtn').disabled=false;
+      $('analyzeBtn').disabled=false;
+      stream.getTracks().forEach(t=>t.stop());
+    };
+    recorder.start();
+    isRecording=true;
+    $('micBtn').classList.add('recording');
+    $('micStatus').textContent='Recording… tap to stop';
+    $('micStatus').className='mic-status live';
+  }catch(e){showError('Microphone access denied. Allow mic in your browser settings.');}
+}
+
+function stopRecording(){
+  recorder.stop();isRecording=false;
+  $('micBtn').classList.remove('recording');
+  $('micStatus').textContent='✓ Recorded — tap to redo';
+  $('micStatus').className='mic-status done';
+}
+
+function playYours(){if(yourUrl)new Audio(yourUrl).play();}
+
+async function speakWord(text, btnEl){
+  if(!apiKey){showError('Paste your OpenAI API key and save it first.');return;}
+  if(btnEl) btnEl.disabled=true;
+  try{
+    const res=await fetch('https://api.openai.com/v1/audio/speech',{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'tts-1',voice:'nova',input:text,speed:0.9})
+    });
+    if(!res.ok){const e=await res.json();throw new Error(e.error?.message||'TTS error');}
+    const audioBuf=await res.arrayBuffer();
+    const audioBlob=new Blob([audioBuf],{type:'audio/mpeg'});
+    const url=URL.createObjectURL(audioBlob);
+    const audio=new Audio(url);
+    audio.onended=()=>{URL.revokeObjectURL(url);if(btnEl)btnEl.disabled=false;};
+    audio.play();
+  }catch(e){
+    showError(e.message);
+    if(btnEl)btnEl.disabled=false;
+  }
+}
+
+function playNative(){
+  const p=$('phraseInput').value.trim();
+  if(!p){showError('Type the phrase first.');return;}
+  speakWord(p,$('playNativeBtn'));
+}
+
+function playWordBtn(btn,word){
+  btn.classList.add('playing');
+  speakWord(word,btn).then?.(()=>{}).catch?.(()=>{});
+  setTimeout(()=>btn.classList.remove('playing'),2000);
+}
+
+async function analyze(){
+  if(!apiKey){showError('Paste your OpenAI API key and hit Save first.');return;}
+  if(!blob){showError('Record yourself first!');return;}
+  const phrase=$('phraseInput').value.trim();
+  if(!phrase){showError('Type what you were trying to say first.');return;}
+  clearError();
+  $('analyzeBtn').disabled=true;
+  $('loadingBox').classList.add('show');
+  $('resultsBox').classList.remove('show');
+  try{
+    const fd=new FormData();
+    fd.append('file',blob,'audio.webm');
+    fd.append('model','whisper-1');
+    fd.append('language','en');
+    const wRes=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{'Authorization':`Bearer ${apiKey}`},body:fd});
+    if(!wRes.ok){const e=await wRes.json();throw new Error(e.error?.message||'Whisper error');}
+    const{text:transcribed}=await wRes.json();
+
+    const prompt=`You are a friendly English pronunciation coach. A non-native speaker tried to say:
+INTENDED: "${phrase}"
+WHISPER HEARD: "${transcribed}"
+
+Return ONLY a raw JSON object with no markdown fences:
+{
+  "score": <integer 0-100>,
+  "heard": "<what whisper transcribed>",
+  "heading": "<2-4 word encouraging phrase>",
+  "feedback": [
+    {"type": "good|warn|bad", "text": "<specific feedback about sounds, rhythm, stress>"}
+  ],
+  "words": [
+    {"word": "<each word from INTENDED>", "rating": "good|warn|bad"}
+  ]
+}
+- score: accuracy of pronunciation
+- feedback: 2-4 items, specific not generic
+- words: every word from the INTENDED phrase rated good/warn/bad
+- bad = clearly mispronounced or missing, warn = somewhat unclear, good = correct
+- Return ONLY the JSON object`;
+
+    const gRes=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'user',content:prompt}],max_tokens:1200,temperature:0.2})
+    });
+    if(!gRes.ok){const e=await gRes.json();throw new Error(e.error?.message||'GPT error');}
+    let raw=(await gRes.json()).choices[0].message.content.trim();
+    raw=raw.replace(/```json|```/g,'').trim();
+    const s=raw.indexOf('{'),e=raw.lastIndexOf('}');
+    if(s===-1||e===-1)throw new Error('Could not parse AI response, please try again.');
+    raw=raw.slice(s,e+1);
+    let result;
+    try{result=JSON.parse(raw);}
+    catch{raw=raw.replace(/,(\s*[}\]])/g,'$1');result=JSON.parse(raw);}
+    renderResults(result);
+  }catch(e){
+    showError(e.message||'Something went wrong. Check your API key.');
+  }finally{
+    $('loadingBox').classList.remove('show');
+    $('analyzeBtn').disabled=false;
+  }
+}
+
+function renderResults(r){
+  const score=Math.min(100,Math.max(0,Math.round(r.score)));
+  const tier=score>=75?'high':score>=50?'mid':'low';
+  $('scoreCircle').className='score-circle '+tier;
+  $('scoreNum').textContent=score+'%';
+  $('scoreBar').className='score-bar-fill '+tier;
+  setTimeout(()=>$('scoreBar').style.width=score+'%',60);
+  $('scoreHeading').textContent=r.heading||'Pronunciation score';
+  $('heardText').textContent=r.heard?`I heard: "${r.heard}"`:'';
+  $('feedbackList').innerHTML=(r.feedback||[]).map(f=>`
+    <div class="feedback-item">
+      <div class="fb-dot ${f.type}"></div>
+      <p>${f.text}</p>
+    </div>`).join('');
+  const speakerSVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+  $('wordsGrid').innerHTML=(r.words||[]).map(w=>{
+    const safe=w.word.replace(/'/g,"\\'");
+    if(w.rating==='good') return `<span class="word-chip">${w.word}</span>`;
+    return `<button class="word-audio-btn ${w.rating}" onclick="playWordBtn(this,'${safe}')">${speakerSVG}${w.word}</button>`;
+  }).join('');
+  $('resultsBox').classList.add('show');
+  setTimeout(()=>$('resultsBox').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+</script>
+</body>
+</html>
